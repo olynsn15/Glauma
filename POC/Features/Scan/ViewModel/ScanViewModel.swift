@@ -1,3 +1,4 @@
+
 import PhotosUI
 import SwiftUI
 import UIKit
@@ -6,26 +7,59 @@ import UIKit
 final class ScanViewModel: ObservableObject {
     let camera = CameraService()
 
+    // MARK: - Model Configuration
+
+    private let modelResourceName = "Glauma_Model"
+
+    // MARK: - Scan State
+
     @Published var selectedEye: EyeSide = .left
     @Published var selectedImage: UIImage?
     @Published var selectedItem: PhotosPickerItem?
+
     @Published private(set) var leftImage: UIImage?
     @Published private(set) var rightImage: UIImage?
+
     @Published private(set) var leftResult: SegmentationResult?
     @Published private(set) var rightResult: SegmentationResult?
+
     @Published private(set) var isReviewing = false
     @Published private(set) var isAnalyzing = false
     @Published private(set) var analysisErrorMessage: String?
+
+    // MARK: - Current Analysis Debug State
+
+    // Digunakan oleh ImageReviewView.
+    @Published private(set) var debugStages: [String: UIImage] = [:]
+    @Published private(set) var debugFailureMessage: String?
+    @Published private(set) var debugVCDR: Double?
+    @Published private(set) var debugConfidence: Double?
+    @Published private(set) var qualityWarnings: [String] = []
+
+    // MARK: - Per-eye Debug State
+
+    // Disimpan sampai report selesai dibuat.
+    @Published private(set) var leftDebugStages: [String: UIImage] = [:]
+    @Published private(set) var rightDebugStages: [String: UIImage] = [:]
+
+    @Published private(set) var leftConfidence: Double?
+    @Published private(set) var rightConfidence: Double?
+
+    // MARK: - Navigation State
+
     @Published private(set) var completedSession: ScreeningSession?
     @Published var showReport = false
     @Published var errorMessage: String?
 
     private var analysisTask: Task<Void, Never>?
     private var analysisID = UUID()
+    private var inferenceService: GlaumaInferenceService?
 
     var isLastEye: Bool {
-        selectedEye == .right ? leftImage != nil : rightImage != nil
+        selectedEye == .right
     }
+
+    // MARK: - Image Input
 
     func handleCapturedImage(_ image: UIImage) {
         camera.setTorch(enabled: false)
@@ -45,29 +79,28 @@ final class ScanViewModel: ObservableObject {
 
             camera.stop()
             prepareReview(with: image)
+
         } catch {
             errorMessage = "Couldn't load the selected image: \(error.localizedDescription)"
         }
     }
+
+    // MARK: - Review Actions
 
     func retakeCurrentEye() {
         analysisTask?.cancel()
         analysisTask = nil
         analysisID = UUID()
 
-        if selectedEye == .right {
-            rightImage = nil
-            rightResult = nil
-        } else {
-            leftImage = nil
-            leftResult = nil
-        }
+        clearEyeData(for: selectedEye)
+        clearAnalysisState()
 
         selectedImage = nil
         selectedItem = nil
-        analysisErrorMessage = nil
+
         isAnalyzing = false
         isReviewing = false
+
         camera.start()
     }
 
@@ -99,28 +132,42 @@ final class ScanViewModel: ObservableObject {
         } else {
             selectedEye = selectedEye == .right ? .left : .right
             selectedImage = nil
-            analysisErrorMessage = nil
+
+            clearAnalysisState()
+
             isReviewing = false
             camera.start()
         }
     }
 
+    // MARK: - Reset
+
     func resetScan() {
         analysisTask?.cancel()
         analysisTask = nil
         analysisID = UUID()
+
         selectedImage = nil
         selectedItem = nil
+
         isReviewing = false
+
         leftImage = nil
         rightImage = nil
+
         leftResult = nil
         rightResult = nil
+
         selectedEye = .left
         isAnalyzing = false
-        analysisErrorMessage = nil
+
+        clearAnalysisState()
+        clearEyeData(for: .left)
+        clearEyeData(for: .right)
+
         completedSession = nil
         showReport = false
+
         camera.start()
     }
 
@@ -134,23 +181,74 @@ final class ScanViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Analysis Preparation
+
     private func prepareReview(with image: UIImage) {
         analysisTask?.cancel()
+
+        let uprightImage = image.normalizedForCropping()
+
         let newAnalysisID = UUID()
+        let eye = selectedEye
+
         analysisID = newAnalysisID
-        selectedImage = image
+        selectedImage = uprightImage
         selectedItem = nil
-        analysisErrorMessage = nil
+
+        clearAnalysisState()
+
         isReviewing = false
         isAnalyzing = true
 
         analysisTask = Task { [weak self] in
-            await self?.analyzeCapturedImage(image, analysisID: newAnalysisID)
+            await self?.analyzeCapturedImage(
+                uprightImage,
+                eye: eye,
+                analysisID: newAnalysisID
+            )
         }
     }
 
+    private func clearAnalysisState() {
+        analysisErrorMessage = nil
+
+        debugStages = [:]
+        debugFailureMessage = nil
+        debugVCDR = nil
+        debugConfidence = nil
+
+        qualityWarnings = []
+    }
+
+    private func clearEyeData(for eye: EyeSide) {
+        if eye == .left {
+            leftImage = nil
+            leftResult = nil
+            leftDebugStages = [:]
+            leftConfidence = nil
+        } else {
+            rightImage = nil
+            rightResult = nil
+            rightDebugStages = [:]
+            rightConfidence = nil
+        }
+    }
+
+    private func cachedInferenceService(modelURL: URL) throws -> GlaumaInferenceService {
+        if let inferenceService {
+            return inferenceService
+        }
+
+        let inferenceService = try GlaumaInferenceService(modelURL: modelURL)
+        self.inferenceService = inferenceService
+        return inferenceService
+    }
+
+    // MARK: - Glauma Inference
+
     private func analyzeCapturedImage(
         _ image: UIImage,
+        eye: EyeSide,
         analysisID: UUID
     ) async {
         defer {
@@ -162,31 +260,98 @@ final class ScanViewModel: ObservableObject {
         }
 
         do {
-            let gatekeeper = try GatekeeperService()
-            let gatekeeperResult = try gatekeeper.evaluate(image: image)
-            guard !Task.isCancelled, self.analysisID == analysisID else { return }
+            guard let modelURL = Bundle.main.url(
+                forResource: modelResourceName,
+                withExtension: "mlmodelc"
+            ) else {
+                throw NSError(
+                    domain: "GlaumaModel",
+                    code: 1,
+                    userInfo: [
+                        NSLocalizedDescriptionKey:
+                            "Model \(modelResourceName).mlmodelc tidak ditemukan di app bundle."
+                    ]
+                )
+            }
 
-            if let issue = gatekeeperResult.issue {
-                analysisErrorMessage = issue.message
+            let inferenceService = try cachedInferenceService(modelURL: modelURL)
+            let result = try await Task.detached(priority: .userInitiated) {
+                try inferenceService.predict(image)
+            }.value
+
+            guard !Task.isCancelled,
+                  self.analysisID == analysisID else {
                 return
             }
 
-            let segmentation = try ImageInferenceService()
-            let result = try segmentation.predict(image: image)
-            guard !Task.isCancelled, self.analysisID == analysisID else { return }
+            // Update current analysis state.
+            debugStages = result.debugStages
+            debugVCDR = result.vCDR
+            debugConfidence = result.confidence
+            debugFailureMessage = nil
+            qualityWarnings = result.warnings
 
-            if selectedEye == .left {
-                leftResult = result
+            // Convert inference output to existing report model.
+            let segmentationResult = SegmentationResult(
+                mask: result.mask,
+                width: 512,
+                height: 512,
+                verticalCDR: result.vCDR,
+                discPixelCount: result.mask.filter { $0 >= 1 }.count,
+                cupPixelCount: result.mask.filter { $0 == 2 }.count,
+                roiRectNormalized: result.roiRectNormalized
+            )
+
+            // Save result and debug data for the corresponding eye.
+            if eye == .left {
+                leftResult = segmentationResult
+                leftDebugStages = result.debugStages
+                leftConfidence = result.confidence
             } else {
-                rightResult = result
+                rightResult = segmentationResult
+                rightDebugStages = result.debugStages
+                rightConfidence = result.confidence
             }
+
         } catch is CancellationError {
             return
+
+        } catch let failure as GlaumaAnalysisFailure {
+            guard self.analysisID == analysisID else { return }
+
+            let localizedMessage = GlaumaLocalization.message(for: failure.code)
+
+            analysisErrorMessage = localizedMessage
+            debugFailureMessage = localizedMessage
+            debugStages = failure.debugStages
+
+            // Keep available preprocessing stages even when inference fails.
+            if eye == .left {
+                leftDebugStages = failure.debugStages
+                leftConfidence = nil
+            } else {
+                rightDebugStages = failure.debugStages
+                rightConfidence = nil
+            }
+
         } catch {
             guard self.analysisID == analysisID else { return }
-            analysisErrorMessage = modelErrorMessage(error, eye: selectedEye)
+
+            analysisErrorMessage = error.localizedDescription
+            debugFailureMessage = error.localizedDescription
+
+            // Generic errors may not contain preprocessing images.
+            if eye == .left {
+                leftDebugStages = [:]
+                leftConfidence = nil
+            } else {
+                rightDebugStages = [:]
+                rightConfidence = nil
+            }
         }
     }
+
+    // MARK: - Session
 
     private func saveCurrentSession() {
         let sessionID = UUID()
@@ -196,6 +361,8 @@ final class ScanViewModel: ObservableObject {
             eyeSide: .left,
             image: leftImage,
             segmentationResult: leftResult,
+            debugStages: leftDebugStages,
+            confidence: leftConfidence,
             isDummy: leftImage == nil
         )
 
@@ -204,6 +371,8 @@ final class ScanViewModel: ObservableObject {
             eyeSide: .right,
             image: rightImage,
             segmentationResult: rightResult,
+            debugStages: rightDebugStages,
+            confidence: rightConfidence,
             isDummy: rightImage == nil
         )
 
@@ -214,19 +383,20 @@ final class ScanViewModel: ObservableObject {
             leftEye: leftEye,
             rightEye: rightEye
         )
+
         showReport = true
     }
-
-    private func modelErrorMessage(_ error: Error, eye: EyeSide) -> String {
-        let eyeName = eye == .left ? "left eye" : "right eye"
-        return "The model was unable to analyze the \(eyeName): \(error.localizedDescription)"
-    }
 }
+
+// MARK: - UIImage Helpers
 
 private extension UIImage {
     func croppedToThreeByFour() -> UIImage {
         let normalized = normalizedForCropping()
-        guard let source = normalized.cgImage else { return normalized }
+
+        guard let source = normalized.cgImage else {
+            return normalized
+        }
 
         let sourceWidth = CGFloat(source.width)
         let sourceHeight = CGFloat(source.height)
@@ -234,8 +404,10 @@ private extension UIImage {
         let targetRatio: CGFloat = 3.0 / 4.0
 
         let cropRect: CGRect
+
         if sourceRatio > targetRatio {
             let cropWidth = sourceHeight * targetRatio
+
             cropRect = CGRect(
                 x: (sourceWidth - cropWidth) / 2,
                 y: 0,
@@ -244,6 +416,7 @@ private extension UIImage {
             )
         } else {
             let cropHeight = sourceWidth / targetRatio
+
             cropRect = CGRect(
                 x: 0,
                 y: (sourceHeight - cropHeight) / 2,
@@ -264,9 +437,12 @@ private extension UIImage {
     }
 
     func normalizedForCropping() -> UIImage {
-        guard imageOrientation != .up else { return self }
+        guard imageOrientation != .up else {
+            return self
+        }
 
         let renderer = UIGraphicsImageRenderer(size: size)
+
         return renderer.image { _ in
             draw(in: CGRect(origin: .zero, size: size))
         }

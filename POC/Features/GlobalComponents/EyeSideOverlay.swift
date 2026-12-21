@@ -1,15 +1,27 @@
+
 import SwiftUI
 
 struct EyeSideOverlay: View {
+
     let eyeSide: EyeSide
 
     var body: some View {
-        Text(eyeSide == .left ? "Mata Kiri - OS" : "Mata Kanan - OD")
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(AppColors.white)
-            .padding(.horizontal, 30)
+        Text(eyeSide == .left ? "Left Eye - OS" : "Right Eye - OD")
+            .font(.caption.weight(.medium))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, 14)
             .padding(.vertical, 7)
-            .eyeSideGlassCapsule()
+            .background {
+                RoundedRectangle(
+                    cornerRadius: 8,
+                    style: .continuous
+                )
+                .eyeSideGlass()
+            }
+            .fixedSize(horizontal: true, vertical: false)
             .accessibilityAddTraits(.isHeader)
             .accessibilityLabel(
                 eyeSide == .left
@@ -21,27 +33,33 @@ struct EyeSideOverlay: View {
 
 private extension View {
     @ViewBuilder
-    func eyeSideGlassCapsule() -> some View {
+    func eyeSideGlass() -> some View {
+        let shape = RoundedRectangle(
+            cornerRadius: 8,
+            style: .continuous
+        )
+
         if #available(iOS 26.0, *) {
             glassEffect(
-                .regular
-                    .tint(AppColors.labelPrimary.opacity(0.34))
-                    .interactive(),
-                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .regular.tint(AppColors.gray.opacity(0.5)),
+                in: shape
             )
         } else {
-            background(
-                .ultraThinMaterial,
-                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(AppColors.labelPrimary.opacity(0.36))
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(AppColors.white.opacity(0.35), lineWidth: 1)
-                }
+            background(.regularMaterial, in: shape)
         }
     }
+}
+
+
+#Preview("Eye Side Overlay") {
+    ZStack {
+        Color.gray
+            .ignoresSafeArea()
+
+        VStack(spacing: 20) {
+            EyeSideOverlay(eyeSide: .left)
+            EyeSideOverlay(eyeSide: .right)
+        }
+    }
+    .preferredColorScheme(.dark)
 }

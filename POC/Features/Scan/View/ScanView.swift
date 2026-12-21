@@ -8,7 +8,7 @@ import SwiftUI
 struct ScanView: View {
     @StateObject private var viewModel = ScanViewModel()
 
-    private let pageBackground = AppColors.backgroundSecondary
+    private let pageBackground = AppColors.appBackground
     private let tint = AppColors.white
 
     var body: some View {
@@ -20,23 +20,47 @@ struct ScanView: View {
                 content
 
                 if viewModel.isAnalyzing {
-                    Color.black
-                        .opacity(0.18)
+                    AppColors.gray
+                        .opacity(0.85)
                         .ignoresSafeArea()
                         .transition(.opacity)
 
-                    HStack(spacing: 12) {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                            .controlSize(.regular)
-                            .tint(AppColors.labelSecondary)
+                    ViewThatFits(in: .horizontal) {
 
-                        Text("Menganalisa foto")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(AppColors.labelPrimary)
+                        // Horizontal layout
+                        HStack(spacing: 12) {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                                .controlSize(.regular)
+                                .tint(AppColors.labelSecondary)
+
+                            Text("Analyzing photo")
+                                .font(.body.weight(.semibold))
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                .foregroundStyle(AppColors.labelPrimary)
+                                .fixedSize()
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityHidden(true)
+
+                        // Vertical layout
+                        VStack(spacing: 8) {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                                .controlSize(.regular)
+                                .tint(AppColors.labelSecondary)
+
+                            Text("Analyzing photo")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(AppColors.labelPrimary)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity)
+                        }
                     }
                     .padding(.horizontal, 28)
-                    .frame(maxWidth: 326, minHeight: 72)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: 326)
                     .analysisGlassCard()
                     .overlay {
                         RoundedRectangle(
@@ -53,11 +77,15 @@ struct ScanView: View {
                         radius: 18,
                         y: 8
                     )
-                    .accessibilityLabel("Menganalisa foto")
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Analyzing photo")
+                    .transition(
+                        .opacity.combined(with: .scale(scale: 0.96))
+                    )
                 }
+
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .toolbar(viewModel.isReviewing ? .visible : .hidden, for: .navigationBar)
             .navigationDestination(isPresented: $viewModel.showReport) {
                 reportDestination
             }
@@ -82,7 +110,7 @@ struct ScanView: View {
                 Text(viewModel.errorMessage ?? "Please try again.")
             }
         }
-        .preferredColorScheme(.light)
+        //.preferredColorScheme(.light)
     }
 
     @ViewBuilder
@@ -94,6 +122,11 @@ struct ScanView: View {
                 onRetake: viewModel.retakeCurrentEye,
                 isAnalyzing: viewModel.isAnalyzing,
                 analysisErrorMessage: viewModel.analysisErrorMessage,
+                debugStages: viewModel.debugStages,
+                debugFailureMessage: viewModel.debugFailureMessage,
+                debugVCDR: viewModel.debugVCDR,
+                debugConfidence: viewModel.debugConfidence,
+                qualityWarnings: viewModel.qualityWarnings,
                 eyeSide: viewModel.selectedEye,
                 isLastEye: viewModel.isLastEye
             )

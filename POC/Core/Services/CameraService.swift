@@ -11,6 +11,7 @@ import UIKit
 
 final class CameraService: NSObject, ObservableObject,
                            AVCapturePhotoCaptureDelegate {
+
     let session = AVCaptureSession()
 
     @Published var isReady = false
@@ -18,17 +19,23 @@ final class CameraService: NSObject, ObservableObject,
     @Published var errorMessage: String?
     @Published var capturedImage: UIImage?
     @Published var currentZoomFactor: CGFloat = 1.0
-    
+    @Published private(set) var maxZoom: CGFloat = 1.0
+
     let minZoom: CGFloat = 1.0
-    let maxZoom: CGFloat = 4.0
+
+    private let zoomLimit: CGFloat = 5.0
+
     private var currentDevice: AVCaptureDevice?
-    private var captureZoomFactor: CGFloat = 1.0
-    
+    private var previewAspectRatio: CGFloat = 3.0 / 4.0
+    private var capturePreviewAspectRatio: CGFloat = 3.0 / 4.0
+
     private let photoOutput = AVCapturePhotoOutput()
 
     private let queue = DispatchQueue(label: "glaucoscan.camera")
     private var configured = false
     private var capturing = false
+
+    // MARK: - Camera Setup
 
     func start() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -38,6 +45,7 @@ final class CameraService: NSObject, ObservableObject,
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) {
                 [weak self] granted in
+
                 guard let self else { return }
 
                 if granted {
@@ -84,6 +92,7 @@ final class CameraService: NSObject, ObservableObject,
                     self.session.canAddOutput(self.photoOutput)
                 else {
                     self.session.commitConfiguration()
+
                     DispatchQueue.main.async {
                         self.status = "Camera unavailable"
                         self.errorMessage =
@@ -94,35 +103,65 @@ final class CameraService: NSObject, ObservableObject,
 
                 self.session.addInput(input)
                 self.session.addOutput(self.photoOutput)
+
                 self.currentDevice = device
+
                 self.session.commitConfiguration()
                 self.configured = true
             }
+
+            guard let device = self.currentDevice else { return }
+
+            // Maximum zoom is limited to 5x
+            // or the maximum supported by the device.
+            let availableMaxZoom = min(
+                CGFloat(device.activeFormat.videoMaxZoomFactor),
+                self.zoomLimit
+            )
 
             if !self.session.isRunning {
                 self.session.startRunning()
             }
 
             DispatchQueue.main.async {
+                self.maxZoom = max(
+                    self.minZoom,
+                    availableMaxZoom
+                )
+
                 self.isReady = true
                 self.status = "Camera ready"
                 self.errorMessage = nil
+
+                self.setTorch(enabled: true)
             }
         }
     }
+
+    // MARK: - Photo Capture
 
     func capturePhoto() {
         queue.async {
             guard self.configured,
                   self.session.isRunning,
-                  !self.capturing else { return }
+                  !self.capturing else {
+                return
+            }
 
             self.capturing = true
-            self.captureZoomFactor = self.currentZoomFactor
+            self.capturePreviewAspectRatio = self.previewAspectRatio
+
             let settings = AVCapturePhotoSettings()
-            if self.photoOutput.supportedFlashModes.contains(.on) {
-                settings.flashMode = .on
-            }
+//
+//            if self.photoOutput.supportedFlashModes.contains(.on) {
+//                settings.flashMode = .on
+//            } else if self.photoOutput.supportedFlashModes.contains(.off) {
+//                settings.flashMode = .off
+//            }
+            
+            settings.flashMode = .off
+
+
             self.photoOutput.capturePhoto(
                 with: settings,
                 delegate: self
@@ -138,20 +177,24 @@ final class CameraService: NSObject, ObservableObject,
         guard error == nil,
               let data = photo.fileDataRepresentation(),
               let image = UIImage(data: data) else {
+
             queue.async {
                 self.capturing = false
             }
+
             DispatchQueue.main.async {
                 self.errorMessage = "Photo capture failed."
             }
+
             return
         }
 
         queue.async {
-            let processedImage = self.imageApplyingZoom(
+            let processedImage = self.imageMatchingPreview(
                 image,
-                factor: self.captureZoomFactor
+                previewAspectRatio: self.capturePreviewAspectRatio
             )
+
             self.capturing = false
 
             DispatchQueue.main.async {
@@ -160,35 +203,83 @@ final class CameraService: NSObject, ObservableObject,
         }
     }
 
-    private func imageApplyingZoom(
+    // MARK: - Preview Matching
+
+    /// Crops the 3:4 photo so its visible width matches
+    /// the aspect-fill camera preview.
+    private func imageMatchingPreview(
         _ image: UIImage,
-        factor: CGFloat
+        previewAspectRatio: CGFloat
     ) -> UIImage {
-        guard factor > 1.0, let source = image.cgImage else {
-            return image
+        let normalized = normalizedUpright(image)
+
+        guard let source = normalized.cgImage else {
+            return normalized
         }
 
-        let sourceWidth = CGFloat(source.width)
-        let sourceHeight = CGFloat(source.height)
-        let cropWidth = sourceWidth / factor
-        let cropHeight = sourceHeight / factor
+        let sourceSize = CGSize(
+            width: source.width,
+            height: source.height
+        )
+
+        let targetAspectRatio: CGFloat = 3.0 / 4.0
+        let sourceAspectRatio = sourceSize.width / sourceSize.height
+
+        var cropSize: CGSize
+
+        if sourceAspectRatio > targetAspectRatio {
+            cropSize = CGSize(
+                width: sourceSize.height * targetAspectRatio,
+                height: sourceSize.height
+            )
+        } else {
+            cropSize = CGSize(
+                width: sourceSize.width,
+                height: sourceSize.width / targetAspectRatio
+            )
+        }
+
+        // Aspect-fill crops the live preview horizontally on tall phone screens.
+        // Applying the same scale keeps the saved 3:4 photo framed like the preview.
+        let previewScale = min(
+            1,
+            max(0.01, previewAspectRatio / targetAspectRatio)
+        )
+
+        cropSize.width *= previewScale
+        cropSize.height *= previewScale
+
         let cropRect = CGRect(
-            x: (sourceWidth - cropWidth) / 2,
-            y: (sourceHeight - cropHeight) / 2,
-            width: cropWidth,
-            height: cropHeight
+            x: (sourceSize.width - cropSize.width) / 2,
+            y: (sourceSize.height - cropSize.height) / 2,
+            width: cropSize.width,
+            height: cropSize.height
         ).integral
 
         guard let croppedSource = source.cropping(to: cropRect) else {
-            return image
+            return normalized
         }
 
         return UIImage(
             cgImage: croppedSource,
-            scale: image.scale,
-            orientation: image.imageOrientation
+            scale: normalized.scale,
+            orientation: .up
         )
     }
+
+    private func normalizedUpright(_ image: UIImage) -> UIImage {
+        guard image.imageOrientation != .up else {
+            return image
+        }
+
+        let renderer = UIGraphicsImageRenderer(size: image.size)
+
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+    }
+
+    // MARK: - Torch
 
     func setTorch(enabled: Bool) {
         queue.async {
@@ -206,6 +297,7 @@ final class CameraService: NSObject, ObservableObject,
 
         do {
             try device.lockForConfiguration()
+
             if enabled, device.isTorchAvailable {
                 try device.setTorchModeOn(
                     level: AVCaptureDevice.maxAvailableTorchLevel
@@ -213,11 +305,17 @@ final class CameraService: NSObject, ObservableObject,
             } else {
                 device.torchMode = .off
             }
+
             device.unlockForConfiguration()
+
         } catch {
-            print("Torch configuration failed: \(error.localizedDescription)")
+            print(
+                "Torch configuration failed: \(error.localizedDescription)"
+            )
         }
     }
+
+    // MARK: - Camera Stop
 
     func stop() {
         queue.async {
@@ -232,24 +330,36 @@ final class CameraService: NSObject, ObservableObject,
             }
         }
     }
-    
+
+    // MARK: - Zoom Control
+
     func setZoom(factor: CGFloat) {
         queue.async {
-            guard let device = self.currentDevice else { return }
-            let targetZoom = max(
-                self.minZoom,
-                min(factor, self.maxZoom)
+            guard let device = self.currentDevice else {
+                return
+            }
+
+            let hardwareMaxZoom = min(
+                CGFloat(device.activeFormat.videoMaxZoomFactor),
+                self.zoomLimit
+            )
+
+            let targetZoom = min(
+                max(factor, self.minZoom),
+                hardwareMaxZoom
             )
 
             do {
                 try device.lockForConfiguration()
+
                 device.videoZoomFactor = targetZoom
+
                 device.unlockForConfiguration()
 
-                self.captureZoomFactor = targetZoom
                 DispatchQueue.main.async {
                     self.currentZoomFactor = targetZoom
                 }
+
             } catch {
                 print(
                     "Zoom configuration failed: \(error.localizedDescription)"
@@ -257,25 +367,49 @@ final class CameraService: NSObject, ObservableObject,
             }
         }
     }
-    
+
+    // MARK: - Preview Size
+
+    func setPreviewSize(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else {
+            return
+        }
+
+        queue.async {
+            self.previewAspectRatio = size.width / size.height
+        }
+    }
+
+    // MARK: - Focus
+
     func focus(at devicePoint: CGPoint) {
-        guard let device = currentDevice else {return}
+        guard let device = currentDevice else {
+            return
+        }
+
         do {
             try device.lockForConfiguration()
-            
-            if device.isFocusPointOfInterestSupported && device.isFocusModeSupported(.autoFocus) {
+
+            if device.isFocusPointOfInterestSupported &&
+                device.isFocusModeSupported(.autoFocus) {
+
                 device.focusPointOfInterest = devicePoint
                 device.focusMode = .autoFocus
             }
-            if device.isExposurePointOfInterestSupported && device.isFocusModeSupported(.autoFocus) {
+
+            if device.isExposurePointOfInterestSupported &&
+                device.isExposureModeSupported(.autoExpose) {
+
                 device.exposurePointOfInterest = devicePoint
-                device.focusMode = .autoFocus
+                device.exposureMode = .autoExpose
             }
+
             device.unlockForConfiguration()
-        }
-        catch{
-            print("Focus configuration failed: \(error.localizedDescription)")
+
+        } catch {
+            print(
+                "Focus configuration failed: \(error.localizedDescription)"
+            )
         }
     }
 }
-
