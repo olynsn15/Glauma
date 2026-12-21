@@ -66,6 +66,7 @@ struct ReportRecommendation: Equatable {
 /// Plain value type holding everything the report screens and JPG exports need.
 struct ReportData {
     let patientName: String?
+    let patientBirthDate: Date?
     let capturedLine: String
     let left: EyeReport
     let right: EyeReport
@@ -81,6 +82,7 @@ struct ReportData {
     static func make(
         session: ScreeningSession,
         patientName: String? = nil,
+        patientBirthDate: Date? = nil,
         thresholds: CDRThresholds = .standard
     ) -> ReportData {
 
@@ -123,9 +125,37 @@ struct ReportData {
 
         return ReportData(
             patientName: patientName,
+            patientBirthDate: patientBirthDate,
             capturedLine: formattedCapturedLine,
             left: report(.left, session.leftEye),
             right: report(.right, session.rightEye)
+        )
+    }
+
+    static func make(
+        scan: PatientScan,
+        patientName: String?,
+        patientBirthDate: Date?,
+        thresholds: CDRThresholds = .standard
+    ) -> ReportData {
+        let capture = scan.capturedAt.formatted(date: .abbreviated, time: .shortened)
+
+        return ReportData(
+            patientName: patientName,
+            patientBirthDate: patientBirthDate,
+            capturedLine: String(localized: "Captured \(capture)"),
+            left: EyeReport(
+                side: .left,
+                cdr: scan.leftVCDR,
+                thresholds: thresholds,
+                image: scan.leftDisplayImage
+            ),
+            right: EyeReport(
+                side: .right,
+                cdr: scan.rightVCDR,
+                thresholds: thresholds,
+                image: scan.rightDisplayImage
+            )
         )
     }
 
@@ -187,6 +217,7 @@ struct ReportData {
 extension ReportData {
     static let sample = ReportData(
         patientName: nil,
+        patientBirthDate: nil,
         capturedLine: String.localizedStringWithFormat(
             String(localized: "Captured %@"),
             "17 Oct 2026, 9:38 AM"

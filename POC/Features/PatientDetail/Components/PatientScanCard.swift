@@ -17,14 +17,14 @@ struct PatientScanCard: View {
                 PatientEyeScanTile(
                     title: "Left Eye",
                     shorthand: "OS",
-                    image: scan.leftImage,
+                    image: scan.leftDisplayImage,
                     vcdr: scan.leftVCDR
                 )
 
                 PatientEyeScanTile(
                     title: "Right Eye",
                     shorthand: "OD",
-                    image: scan.rightImage,
+                    image: scan.rightDisplayImage,
                     vcdr: scan.rightVCDR
                 )
             }

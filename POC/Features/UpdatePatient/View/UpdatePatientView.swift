@@ -33,6 +33,7 @@ struct UpdatePatientView: View {
                     in: ...Date.now,
                     displayedComponents: .date
                 )
+                .datePickerStyle(.compact)
             } header: {
                 Text("Patient Birthday")
             }

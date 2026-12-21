@@ -10,15 +10,18 @@ struct ScanView: View {
     @State private var hasSavedCompletedSession = false
 
     private let patientName: String?
+    private let patientBirthDate: Date?
     private let onScanCompleted: (ScreeningSession) -> Void
     private let onFinish: () -> Void
 
     init(
         patientName: String? = nil,
+        patientBirthDate: Date? = nil,
         onScanCompleted: @escaping (ScreeningSession) -> Void = { _ in },
         onFinish: @escaping () -> Void = {}
     ) {
         self.patientName = patientName
+        self.patientBirthDate = patientBirthDate
         self.onScanCompleted = onScanCompleted
         self.onFinish = onFinish
     }
@@ -163,7 +166,11 @@ struct ScanView: View {
     private var reportDestination: some View {
         if let session = viewModel.completedSession {
             ReportOverviewView(
-                report: ReportData.make(session: session, patientName: patientName),
+                report: ReportData.make(
+                    session: session,
+                    patientName: patientName,
+                    patientBirthDate: patientBirthDate
+                ),
                 onDone: {
                     viewModel.resetScan()
                     onFinish()

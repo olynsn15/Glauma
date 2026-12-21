@@ -77,7 +77,7 @@ enum OnboardingPermission: CaseIterable {
 @MainActor
 final class OnboardingViewModel: ObservableObject {
 
-    @Published private(set) var currentIndex = 1
+    @Published private(set) var currentIndex = 0
     @Published private(set) var isFinished = false
     @Published private(set) var isNFCDetected = false
 

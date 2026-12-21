@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ReportExportSuccessView: View {
     let onBack: () -> Void
-    let onStartNew: () -> Void
+    let onBackToPatientList: () -> Void
 
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 96
     @State private var didAppear = false
@@ -52,15 +52,15 @@ struct ReportExportSuccessView: View {
     private var actions: some View {
         VStack(spacing: 24) {
             AppButton(
-                title: "Start New Scan",
+                title: "Back to Patient List",
                 tint: AppColors.primaryButtons,
-                action: onStartNew
+                action: onBackToPatientList
             )
 
             AppButton(
                 title: "Back to Report",
                 tint: AppColors.secondaryButtons,
-                titleColor: AppColors.white,
+                titleColor: AppColors.labelPrimary,
                 action: onBack
             )
         }
@@ -72,5 +72,5 @@ struct ReportExportSuccessView: View {
 }
 
 #Preview {
-    ReportExportSuccessView(onBack: {}, onStartNew: {})
+    ReportExportSuccessView(onBack: {}, onBackToPatientList: {})
 }

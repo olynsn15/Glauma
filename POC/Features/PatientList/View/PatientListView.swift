@@ -9,18 +9,17 @@ struct PatientListView: View {
     @State private var isShowingUpdatePatient = false
     @State private var patientToDelete: Patient?
     @State private var patientToUpdate: Patient?
+    @State private var navigationPath = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationPath) {
             Group {
                 if patients.isEmpty {
                     PatientListEmptyState()
                 } else {
                     List {
                         ForEach(patients) { patient in
-                            NavigationLink {
-                                PatientDetailView(patient: patient)
-                            } label: {
+                            NavigationLink(value: patient.id) {
                                 PatientListRow(
                                     fullName: patient.fullName,
                                     lastCheck: patient.scans
@@ -29,6 +28,7 @@ struct PatientListView: View {
                                 )
                             }
                             .buttonStyle(.plain)
+                            .navigationLinkIndicatorVisibility(.hidden)
                             .listRowSeparator(.hidden)
                             .listRowBackground(AppColors.appBackground)
                             .swipeActions(edge: .leading, allowsFullSwipe: false) {
@@ -66,15 +66,15 @@ struct PatientListView: View {
                     .labelStyle(.iconOnly)
                 }
             }
-            .safeAreaInset(edge: .bottom) {
-                AppButton(
-                    title: "Add Patient",
-                    tint: AppColors.primaryButtons,
-                    action: { isShowingAddPatient = true }
-                )
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(AppColors.appBackground)
+            .navigationDestination(for: UUID.self) { patientID in
+                if let patient = patients.first(where: { $0.id == patientID }) {
+                    PatientDetailView(
+                        patient: patient,
+                        onReturnToPatientList: {
+                            navigationPath = NavigationPath()
+                        }
+                    )
+                }
             }
             .navigationDestination(isPresented: $isShowingAddPatient) {
                 AddPatientView()

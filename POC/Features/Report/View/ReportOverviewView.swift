@@ -92,7 +92,7 @@ struct ReportOverviewView: View {
                 onBack: {
                     viewModel.showingExportSuccess = false
                 },
-                onStartNew: {
+                onBackToPatientList: {
                     shouldFinishAfterExportSuccess = true
                     viewModel.showingExportSuccess = false
                 }

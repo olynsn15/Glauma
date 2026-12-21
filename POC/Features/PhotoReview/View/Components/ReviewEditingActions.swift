@@ -55,7 +55,7 @@ struct ReviewEditingActions: View {
         AppButton(
             title: "Retake",
             tint: AppColors.secondaryButtons,
-            titleColor: AppColors.white,
+            titleColor: AppColors.labelPrimary,
             height: Layout.reviewButtonHeight,
             accessibilityLabel: "Retake photo",
             action: onRetake

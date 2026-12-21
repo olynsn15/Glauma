@@ -97,7 +97,7 @@
 		2B90878559EEB8517C75DF09 /* GlaumaOpenCVBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GlaumaOpenCVBridge.mm; sourceTree = "<group>"; };
 		2F8A4F9230D9143B00D53C3B /* Patient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Patient.swift; sourceTree = "<group>"; };
 		2F8A4F9430D9143B00D53C3B /* PatientScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatientScan.swift; sourceTree = "<group>"; };
-		3103200C8A835A39D1C5A8BF /* POC.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = POC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3103200C8A835A39D1C5A8BF /* POC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = POC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3342D81A31965B911F3D084A /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
 		33E095883B56B85B3DC35AB7 /* ScanCameraContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCameraContent.swift; sourceTree = "<group>"; };
 		34684B39D653F9AED928F9B5 /* ReportExportSuccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportExportSuccessView.swift; sourceTree = "<group>"; };
@@ -613,7 +613,6 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					AA29779DD6F3CA189084A3F6 = {
-						DevelopmentTeam = W9AZH37T99;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -737,7 +736,7 @@
 				CODE_SIGN_ENTITLEMENTS = POC/POC.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = W9AZH37T99;
+				DEVELOPMENT_TEAM = 3R47563279;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\".\"",
@@ -835,7 +834,7 @@
 				CODE_SIGN_ENTITLEMENTS = POC/POC.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = W9AZH37T99;
+				DEVELOPMENT_TEAM = 3R47563279;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\".\"",

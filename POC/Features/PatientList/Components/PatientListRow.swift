@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PatientListRow: View {
+    
     let fullName: String
     let lastCheck: Date?
 
@@ -20,6 +21,7 @@ struct PatientListRow: View {
                 } icon: {
                     Image(systemName: "clock.fill")
                 }
+                .labelStyle(CompactLabelStyle(spacing: 4))
                 .font(.caption)
                 .foregroundStyle(AppColors.labelSecondary)
             }
@@ -34,5 +36,16 @@ struct PatientListRow: View {
         .padding(16)
         .background(AppColors.cardFills, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct CompactLabelStyle: LabelStyle {
+    var spacing: CGFloat = 4
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: spacing) {
+            configuration.icon
+            configuration.title
+        }
     }
 }

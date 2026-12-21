@@ -3,10 +3,20 @@ import SwiftUI
 
 struct PatientDetailView: View {
     let patient: Patient
+    private let onReturnToPatientList: () -> Void
 
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel = PatientDetailViewModel()
     @State private var saveError: String?
+    @State private var shouldReturnToPatientList = false
+
+    init(
+        patient: Patient,
+        onReturnToPatientList: @escaping () -> Void = {}
+    ) {
+        self.patient = patient
+        self.onReturnToPatientList = onReturnToPatientList
+    }
 
     private var scans: [PatientScan] {
         patient.scans.sorted { $0.capturedAt > $1.capturedAt }
@@ -29,7 +39,19 @@ struct PatientDetailView: View {
                 } else {
                     LazyVStack(spacing: 12) {
                         ForEach(scans) { scan in
-                            PatientScanCard(scan: scan)
+                            NavigationLink {
+                                ReportOverviewView(
+                                    report: ReportData.make(
+                                        scan: scan,
+                                        patientName: patient.fullName,
+                                        patientBirthDate: patient.birthDate
+                                    ),
+                                    onDone: onReturnToPatientList
+                                )
+                            } label: {
+                                PatientScanCard(scan: scan)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -66,11 +88,22 @@ struct PatientDetailView: View {
                 viewModel.isShowingScanner = true
             }
         }
-        .fullScreenCover(isPresented: $viewModel.isShowingScanner) {
+        .fullScreenCover(
+            isPresented: $viewModel.isShowingScanner,
+            onDismiss: {
+                guard shouldReturnToPatientList else { return }
+                shouldReturnToPatientList = false
+                onReturnToPatientList()
+            }
+        ) {
             ScanView(
                 patientName: patient.fullName,
+                patientBirthDate: patient.birthDate,
                 onScanCompleted: saveCompletedScan,
-                onFinish: { viewModel.isShowingScanner = false }
+                onFinish: {
+                    shouldReturnToPatientList = true
+                    viewModel.isShowingScanner = false
+                }
             )
         }
         .alert("Unable to Save Scan", isPresented: Binding(
