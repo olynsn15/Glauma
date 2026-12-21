@@ -1,37 +1,25 @@
-//
-//  Patient.swift
-//  POC
-//
-//  Created by Carolyn Santana on 18/10/26.
-//
-
-
 import Foundation
-import UIKit
+import SwiftData
 
-struct Patient: Identifiable, Codable, Equatable {
-    var id: UUID
-    var name: String
-    var age: Int?
-    var sex: PatientSex?
+@Model
+final class Patient {
+    @Attribute(.unique) var id: UUID
+    var fullName: String
+    var birthDate: Date
     var createdAt: Date
-    var updatedAt: Date
+
+    @Relationship(deleteRule: .cascade, inverse: \PatientScan.patient)
+    var scans: [PatientScan] = []
 
     init(
         id: UUID = UUID(),
-        name: String,
-        age: Int? = nil,
-        sex: PatientSex? = nil,
-        createdAt: Date = .now,
-        updatedAt: Date = .now
+        fullName: String,
+        birthDate: Date,
+        createdAt: Date = .now
     ) {
         self.id = id
-        self.name = name
-        self.age = age
-        self.sex = sex
+        self.fullName = fullName
+        self.birthDate = birthDate
         self.createdAt = createdAt
-        self.updatedAt = updatedAt
     }
 }
-
-

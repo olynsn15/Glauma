@@ -5,6 +5,7 @@
 //  Created by Carolyn Santana on 12/10/26.
 //
 
+import SwiftData
 import SwiftUI
 
 @main
@@ -13,5 +14,6 @@ struct POCApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [Patient.self, PatientScan.self])
     }
 }

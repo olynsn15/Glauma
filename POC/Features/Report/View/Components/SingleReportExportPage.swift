@@ -7,6 +7,15 @@ struct SingleReportExportPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if let patientName = report.patientName {
+                Text(patientName)
+                    .font(.system(.title3, weight: .bold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 14)
+            }
+
             HStack(spacing: 0) {
                 eyePhotoCell(eye: report.left)
                 eyePhotoCell(eye: report.right)

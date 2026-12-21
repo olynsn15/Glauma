@@ -77,7 +77,7 @@ enum OnboardingPermission: CaseIterable {
 @MainActor
 final class OnboardingViewModel: ObservableObject {
 
-    @Published private(set) var currentIndex = 0
+    @Published private(set) var currentIndex = 1
     @Published private(set) var isFinished = false
     @Published private(set) var isNFCDetected = false
 
@@ -91,8 +91,8 @@ final class OnboardingViewModel: ObservableObject {
 
     private var isRequesting = false
 
-    init() {
-        pages = OnboardingPermission.allCases.filter(\.isPending)
+    init(pages: [OnboardingPermission] = [.camera, .photos]) {
+        self.pages = pages
     }
 
     var currentPage: OnboardingPermission {

@@ -7,6 +7,21 @@ import SwiftUI
 
 struct ScanView: View {
     @StateObject private var viewModel = ScanViewModel()
+    @State private var hasSavedCompletedSession = false
+
+    private let patientName: String?
+    private let onScanCompleted: (ScreeningSession) -> Void
+    private let onFinish: () -> Void
+
+    init(
+        patientName: String? = nil,
+        onScanCompleted: @escaping (ScreeningSession) -> Void = { _ in },
+        onFinish: @escaping () -> Void = {}
+    ) {
+        self.patientName = patientName
+        self.onScanCompleted = onScanCompleted
+        self.onFinish = onFinish
+    }
 
     private let pageBackground = AppColors.appBackground
     private let tint = AppColors.white
@@ -92,6 +107,9 @@ struct ScanView: View {
             .onDisappear {
                 viewModel.stopCamera()
             }
+            .onChange(of: viewModel.completedSession?.id) { _, _ in
+                saveCompletedSessionIfNeeded()
+            }
             .onChange(of: viewModel.selectedItem) { _, item in
                 guard let item else { return }
 
@@ -145,10 +163,21 @@ struct ScanView: View {
     private var reportDestination: some View {
         if let session = viewModel.completedSession {
             ReportOverviewView(
-                report: ReportData.make(session: session),
-                onDone: viewModel.resetScan
+                report: ReportData.make(session: session, patientName: patientName),
+                onDone: {
+                    viewModel.resetScan()
+                    onFinish()
+                }
             )
         }
+    }
+
+    private func saveCompletedSessionIfNeeded() {
+        guard !hasSavedCompletedSession,
+              let session = viewModel.completedSession else { return }
+
+        hasSavedCompletedSession = true
+        onScanCompleted(session)
     }
 
     private var errorAlertBinding: Binding<Bool> {

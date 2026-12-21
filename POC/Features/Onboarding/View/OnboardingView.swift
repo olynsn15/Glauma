@@ -11,6 +11,14 @@ struct OnboardingView: View {
     @Environment(\.openURL) private var openURL
     let onFinish: () -> Void
 
+    init(
+        pages: [OnboardingPermission] = [.camera, .photos],
+        onFinish: @escaping () -> Void
+    ) {
+        _viewModel = StateObject(wrappedValue: OnboardingViewModel(pages: pages))
+        self.onFinish = onFinish
+    }
+
     var body: some View {
         ZStack {
             AppColors.appBackground

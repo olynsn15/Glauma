@@ -65,6 +65,7 @@ struct ReportRecommendation: Equatable {
 
 /// Plain value type holding everything the report screens and JPG exports need.
 struct ReportData {
+    let patientName: String?
     let capturedLine: String
     let left: EyeReport
     let right: EyeReport
@@ -79,6 +80,7 @@ struct ReportData {
 
     static func make(
         session: ScreeningSession,
+        patientName: String? = nil,
         thresholds: CDRThresholds = .standard
     ) -> ReportData {
 
@@ -120,6 +122,7 @@ struct ReportData {
         )
 
         return ReportData(
+            patientName: patientName,
             capturedLine: formattedCapturedLine,
             left: report(.left, session.leftEye),
             right: report(.right, session.rightEye)
@@ -183,6 +186,7 @@ struct ReportData {
 #if DEBUG
 extension ReportData {
     static let sample = ReportData(
+        patientName: nil,
         capturedLine: String.localizedStringWithFormat(
             String(localized: "Captured %@"),
             "17 Oct 2026, 9:38 AM"

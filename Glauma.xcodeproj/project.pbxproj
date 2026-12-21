@@ -14,11 +14,12 @@
 		0DE363E3146A603D779712F1 /* ZoomableSegmentationOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F53662BCA04E5481E9D2DA /* ZoomableSegmentationOverlay.swift */; };
 		10DC5FABA387618F44A30244 /* NFCFrameDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17E4D19C5DEA1744D188EFBF /* NFCFrameDetector.swift */; };
 		154791C9551DB36FC9D0808F /* EyeSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9732F31E04AB57A5A9F9A1A5 /* EyeSummaryCard.swift */; };
-		1C974AC4ECA425F28C56D580 /* ModelPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541B6155DF8CDEDBADA06D83 /* ModelPlaceholder.swift */; };
 		281505476EB5CAE047085614 /* AppButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A8F55EDF4F392E288A7D10 /* AppButton.swift */; };
 		290B32E4D965917B11FB752B /* SingleReportExportPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D282E2FF016EB97E5021599A /* SingleReportExportPage.swift */; };
 		2A6B74ED295EB9ED96FBAA94 /* ReviewImageCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C5A26DF134867C75B59454E /* ReviewImageCanvas.swift */; };
 		2C3AA0645A04D07E2A57B314 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2594AFE033FABC0FAE339D14 /* ContentView.swift */; };
+		2F8A4F9330D9143B00D53C3B /* Patient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8A4F9230D9143B00D53C3B /* Patient.swift */; };
+		2F8A4F9530D9143B00D53C3B /* PatientScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8A4F9430D9143B00D53C3B /* PatientScan.swift */; };
 		2FA4DC5F2111AF99536FFC6B /* ScanCropMask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D588F5DAF27E5123E9C8DDD /* ScanCropMask.swift */; };
 		30096D4FD6D9D5F7BB15DD89 /* ReportExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0355AE24A28B7CE2ADACD875 /* ReportExportService.swift */; };
 		35ABB3A30BEB06D5E2436B87 /* ReviewEditingActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EBA37FDDD081DC2514511EC /* ReviewEditingActions.swift */; };
@@ -90,10 +91,12 @@
 		134B7BC0034F1F78BFC12E00 /* POCApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = POCApp.swift; sourceTree = "<group>"; };
 		17E4D19C5DEA1744D188EFBF /* NFCFrameDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCFrameDetector.swift; sourceTree = "<group>"; };
 		1B6773C49C2204DA705E7400 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
-		22697EBF666F956D334EAED7 /* photos_onboarding.lottie */ = {isa = PBXFileReference; path = photos_onboarding.lottie; sourceTree = "<group>"; };
+		22697EBF666F956D334EAED7 /* photos_onboarding.lottie */ = {isa = PBXFileReference; lastKnownFileType = file; path = photos_onboarding.lottie; sourceTree = "<group>"; };
 		24A07D822BCFCAD65DDD8BC6 /* EyeDetailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EyeDetailContent.swift; sourceTree = "<group>"; };
 		2594AFE033FABC0FAE339D14 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		2B90878559EEB8517C75DF09 /* GlaumaOpenCVBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GlaumaOpenCVBridge.mm; sourceTree = "<group>"; };
+		2F8A4F9230D9143B00D53C3B /* Patient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Patient.swift; sourceTree = "<group>"; };
+		2F8A4F9430D9143B00D53C3B /* PatientScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatientScan.swift; sourceTree = "<group>"; };
 		3103200C8A835A39D1C5A8BF /* POC.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = POC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3342D81A31965B911F3D084A /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
 		33E095883B56B85B3DC35AB7 /* ScanCameraContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCameraContent.swift; sourceTree = "<group>"; };
@@ -103,9 +106,8 @@
 		3E7B059EB6E17DE0596F5526 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		459EE49A98FF9F3A0887892E /* ScanShutterButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanShutterButton.swift; sourceTree = "<group>"; };
 		4AF84A6BC1870072FD58F0AB /* FocusSquareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSquareView.swift; sourceTree = "<group>"; };
-		541B6155DF8CDEDBADA06D83 /* ModelPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelPlaceholder.swift; sourceTree = "<group>"; };
 		55DD30007CFD277B9B5D78AE /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
-		5958EB81396F530AA6847839 /* Glauma_Model.mlpackage */ = {isa = PBXFileReference; path = Glauma_Model.mlpackage; sourceTree = "<group>"; };
+		5958EB81396F530AA6847839 /* Glauma_Model.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = Glauma_Model.mlpackage; sourceTree = "<group>"; };
 		5A74FDA3AAC3C3BE64FEA26C /* ScreeningStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreeningStatus.swift; sourceTree = "<group>"; };
 		5A760A5FB500D642F7053497 /* ImageInferenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageInferenceService.swift; sourceTree = "<group>"; };
 		5ACD361FE3B46B06F5040E5E /* OnboardingHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingHeader.swift; sourceTree = "<group>"; };
@@ -129,7 +131,7 @@
 		9732F31E04AB57A5A9F9A1A5 /* EyeSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EyeSummaryCard.swift; sourceTree = "<group>"; };
 		98D7A48DEA7639B1AFBB8279 /* CDRAssessment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CDRAssessment.swift; sourceTree = "<group>"; };
 		9BE3B82CB36E61B327CB0E4C /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
-		9C30B314F20EB7A5C3317FD8 /* lens_onboarding.lottie */ = {isa = PBXFileReference; path = lens_onboarding.lottie; sourceTree = "<group>"; };
+		9C30B314F20EB7A5C3317FD8 /* lens_onboarding.lottie */ = {isa = PBXFileReference; lastKnownFileType = file; path = lens_onboarding.lottie; sourceTree = "<group>"; };
 		A1701FC0E5A5D2D473B8FF8C /* ScanZoomControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanZoomControl.swift; sourceTree = "<group>"; };
 		A72716174B78827335290B4D /* ImageReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageReviewView.swift; sourceTree = "<group>"; };
 		ACF580780796A8418A8DBE5E /* glauma_error_messages_id.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = glauma_error_messages_id.json; sourceTree = "<group>"; };
@@ -151,7 +153,7 @@
 		DF97A983110B0AA056DA0C94 /* Photos.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Photos.framework; path = System/Library/Frameworks/Photos.framework; sourceTree = SDKROOT; };
 		E40E5D9B617DC216013B5130 /* CameraStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraStatusView.swift; sourceTree = "<group>"; };
 		E613FCA02F023F9D99A57738 /* EyeDetailExpandedImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EyeDetailExpandedImageView.swift; sourceTree = "<group>"; };
-		E728B190D43E790DA3CF0F1A /* cam_onboarding.lottie */ = {isa = PBXFileReference; path = cam_onboarding.lottie; sourceTree = "<group>"; };
+		E728B190D43E790DA3CF0F1A /* cam_onboarding.lottie */ = {isa = PBXFileReference; lastKnownFileType = file; path = cam_onboarding.lottie; sourceTree = "<group>"; };
 		EA04302575712E0C5921E338 /* Vision.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Vision.framework; path = System/Library/Frameworks/Vision.framework; sourceTree = SDKROOT; };
 		ECE1459935C639ECD82265D7 /* PreprocessingDetailsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreprocessingDetailsSection.swift; sourceTree = "<group>"; };
 		EEC88019113EA43ABA5DE63C /* EyeDetailImagePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EyeDetailImagePreview.swift; sourceTree = "<group>"; };
@@ -162,6 +164,29 @@
 		F91A381E4726809E5443C5FB /* ReviewStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewStatusCard.swift; sourceTree = "<group>"; };
 		FE0992180D3C70434BFAC80F /* ReportData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportData.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		2F8A4FA830D9184700D53C3B /* AddPatient */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AddPatient;
+			sourceTree = "<group>";
+		};
+		2F8A4FA930D9184700D53C3B /* UpdatePatient */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UpdatePatient;
+			sourceTree = "<group>";
+		};
+		2F8A4FB630D918B400D53C3B /* PatientDetail */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PatientDetail;
+			sourceTree = "<group>";
+		};
+		2F8A4FB730D918B400D53C3B /* PatientList */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PatientList;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		E61C224BB7D9A5C61360F16A /* Frameworks */ = {
@@ -204,9 +229,10 @@
 				98D7A48DEA7639B1AFBB8279 /* CDRAssessment.swift */,
 				D0ED62FFC2B8590D5FC41789 /* EyeExaminationRecord.swift */,
 				79BBBC19A2A1C1FDC998F844 /* EyeSide.swift */,
-				541B6155DF8CDEDBADA06D83 /* ModelPlaceholder.swift */,
 				D1A5B75568B72681125623DD /* ScreeningSession.swift */,
 				5A74FDA3AAC3C3BE64FEA26C /* ScreeningStatus.swift */,
+				2F8A4F9230D9143B00D53C3B /* Patient.swift */,
+				2F8A4F9430D9143B00D53C3B /* PatientScan.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -457,6 +483,10 @@
 				D0D2C11DA1D1EE009E8D06EE /* Report */,
 				68475CEB4920804D14F7D80A /* ReportDetail */,
 				9177F3AC062A09D71969DD98 /* Scan */,
+				2F8A4FA830D9184700D53C3B /* AddPatient */,
+				2F8A4FA930D9184700D53C3B /* UpdatePatient */,
+				2F8A4FB630D918B400D53C3B /* PatientDetail */,
+				2F8A4FB730D918B400D53C3B /* PatientList */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -559,6 +589,12 @@
 			);
 			dependencies = (
 			);
+			fileSystemSynchronizedGroups = (
+				2F8A4FA830D9184700D53C3B /* AddPatient */,
+				2F8A4FA930D9184700D53C3B /* UpdatePatient */,
+				2F8A4FB630D918B400D53C3B /* PatientDetail */,
+				2F8A4FB730D918B400D53C3B /* PatientList */,
+			);
 			name = POC;
 			packageProductDependencies = (
 				70384D37F4E0803D7D4109C1 /* Lottie */,
@@ -646,6 +682,7 @@
 				A48BD0838727FE5DEFE45523 /* FocusSquareView.swift in Sources */,
 				F1C5508B241BCFC12285B3D8 /* GlaumaDebugGridView.swift in Sources */,
 				8DFCB43E655969B6F4C2D324 /* GlaumaInferenceService.swift in Sources */,
+				2F8A4F9530D9143B00D53C3B /* PatientScan.swift in Sources */,
 				0C1D170D4CB7C588F804C4EC /* GlaumaLocalization.swift in Sources */,
 				EB7F5091392D736AECF91596 /* GlaumaOpenCVBridge.mm in Sources */,
 				758DBF99095351BE0FAF8E58 /* Glauma_Model.mlpackage in Sources */,
@@ -653,9 +690,9 @@
 				575F222E765838398B0BACE4 /* ImageReviewPreviewData.swift in Sources */,
 				F37A745BCEE25F91B4FE2382 /* ImageReviewView.swift in Sources */,
 				7D98B36CE9230FD05D4C4CD3 /* Layout.swift in Sources */,
-				1C974AC4ECA425F28C56D580 /* ModelPlaceholder.swift in Sources */,
 				10DC5FABA387618F44A30244 /* NFCFrameDetector.swift in Sources */,
 				599B5A7D9DB858BF37B3A532 /* OnboardingHeader.swift in Sources */,
+				2F8A4F9330D9143B00D53C3B /* Patient.swift in Sources */,
 				D6A77D0E91B7143F0625FEE2 /* OnboardingIllustration.swift in Sources */,
 				AFAFFD14EF9537380C9AE289 /* OnboardingPermission.swift in Sources */,
 				B401CE5488AD0049DD10BC22 /* OnboardingPermissionPage.swift in Sources */,

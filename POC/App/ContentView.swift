@@ -6,16 +6,17 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var isShowingOnboarding = true
+    @AppStorage("hasCompletedPermissionsOnboarding")
+    private var hasCompletedPermissionsOnboarding = false
 
     var body: some View {
         Group {
-            if isShowingOnboarding {
-                OnboardingView {
-                    isShowingOnboarding = false
+            if !hasCompletedPermissionsOnboarding {
+                OnboardingView(pages: [.camera, .photos]) {
+                    hasCompletedPermissionsOnboarding = true
                 }
             } else {
-                ScanView()
+                PatientListView()
             }
         }
         //.preferredColorScheme(.light)
